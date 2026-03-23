@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>DrawMagic! 🎨</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap');
+
+  :root {
+    --sky: #fff9f0;
+    --pink: #ff6eb4;
+    --yellow: #ffd93d;
+    --green: #6bcb77;
+    --blue: #4d96ff;
+    --orange: #ff9f43;
+    --purple: #a855f7;
+    --red: #ff6b6b;
+    --white: #ffffff;
+    --dark: #3d2c8d;
+    --shadow: 0 6px 0 rgba(0,0,0,0.12);
+    --card-shadow: 0 12px 30px rgba(0,0,0,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--sky);
+    min-height: 100vh;
+    overflow-x: hidden;
+    user-select: none;
+  }
+
+  /* Floating background bubbles */
+  .bg-bubbles {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    overflow: hidden;
+  }
+  .bubble {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.12;
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(110vh) scale(0.8); opacity: 0; }
+    10% { opacity: 0.12; }
+    90% { opacity: 0.12; }
+    100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+  }
+
+  /* ---- SCREENS ---- */
+  .screen { display: none; position: relative; z-index: 1; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; align-items: center; }
+
+  /* ============ HOME SCREEN ============ */
+  #homeScreen {
+    justify-content: center;
+    padding: 30px 20px;
+    text-align: center;
+    gap: 20px;
+  }
+
+  .logo-area { animation: popIn 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+  .logo-emoji { font-size: 80px; display: block; animation: wiggle 2s ease-in-out infinite; }
+  @keyframes wiggle {
+    0%,100% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+  }
+  .logo-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(42px, 10vw, 64px);
+    background: linear-gradient(135deg, var(--pink), var(--orange), var(--yellow));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(2px 3px 0 rgba(0,0,0,0.1));
+    line-height: 1;
+  }
+  .logo-sub { font-size: 18px; color: var(--dark); font-weight: 700; margin-top: 6px; opacity: 0.7; }
+
+  @keyframes popIn {
+    from { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+    to { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .level-cards { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 380px; }
+
+  .level-card {
+    background: var(--white);
+    border-radius: 24px;
+    padding: 18px 22px;
+    display: flex; align-items: center; gap: 16px;
+    box-shadow: var(--card-shadow);
+    cursor: pointer;
+    transition: transform 0.18s, box-shadow 0.18s;
+    border: 3px solid transparent;
+    animation: slideUp 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  .level-card:nth-child(1) { animation-delay: 0.1s; border-color: var(--green); }
+  .level-card:nth-child(2) { animation-delay: 0.2s; border-color: var(--blue); }
+  .level-card:nth-child(3) { animation-delay: 0.3s; border-color: var(--pink); }
+  .level-card:active { transform: scale(0.96); }
+  .level-card:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 18px 40px rgba(0,0,0,0.15); }
+  @keyframes slideUp {
+    from { transform: translateY(40px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .level-icon {
+    font-size: 48px;
+    width: 70px; height: 70px;
+    border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .level-card:nth-child(1) .level-icon { background: #e8fff0; }
+  .level-card:nth-child(2) .level-icon { background: #e8f4ff; }
+  .level-card:nth-child(3) .level-icon { background: #ffe8f5; }
+
+  .level-info { text-align: left; }
+  .level-name { font-family: 'Fredoka One', cursive; font-size: 22px; color: var(--dark); }
+  .level-desc { font-size: 13px; color: #888; font-weight: 600; margin-top: 2px; }
+  .level-stars { font-size: 16px; margin-top: 4px; }
+
+  .play-btn {
+    background: linear-gradient(135deg, var(--pink), var(--orange));
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 16px 48px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 26px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #c0392b, var(--card-shadow);
+    transition: transform 0.1s, box-shadow 0.1s;
+    animation: slideUp 0.5s 0.4s both;
+    letter-spacing: 1px;
+  }
+  .play-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #c0392b; }
+
+  /* ============ GAME SCREEN ============ */
+  #gameScreen {
+    padding: 0;
+    justify-content: flex-start;
+  }
+
+  .game-header {
+    width: 100%;
+    background: linear-gradient(135deg, var(--dark), #6d28d9);
+    padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    color: white;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  }
+
+  .back-btn {
+    background: rgba(255,255,255,0.2);
+    border: none; border-radius: 50px;
+    color: white; font-size: 18px; font-weight: 800;
+    padding: 8px 16px; cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    transition: background 0.2s;
+  }
+  .back-btn:hover { background: rgba(255,255,255,0.35); }
+
+  .game-title-area { text-align: center; }
+  .game-title { font-family: 'Fredoka One', cursive; font-size: 22px; }
+  .game-level-badge {
+    font-size: 11px; font-weight: 700; background: var(--yellow);
+    color: var(--dark); border-radius: 20px; padding: 2px 10px; display: inline-block;
+  }
+
+  .stars-display { display: flex; gap: 3px; font-size: 22px; }
+
+  /* Progress bar */
+  .progress-bar-wrap { width: 100%; height: 8px; background: rgba(255,255,255,0.2); }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--yellow), var(--green));
+    transition: width 0.5s ease;
+    border-radius: 0 4px 4px 0;
+  }
+
+  /* Canvas area */
+  .canvas-container {
+    position: relative;
+    margin: 16px auto;
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: var(--card-shadow), 0 0 0 4px var(--white), 0 0 0 8px var(--yellow);
+    touch-action: none;
+    background: white;
+    max-width: 90vw;
+  }
+
+  canvas { display: block; border-radius: 24px; }
+
+  /* Hint toggle */
+  .controls-row {
+    display: flex; gap: 12px; margin: 0 0 10px;
+    flex-wrap: wrap; justify-content: center;
+  }
+
+  .ctrl-btn {
+    border: none; border-radius: 50px; padding: 10px 22px;
+    font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15px;
+    cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+  }
+  .ctrl-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.15); }
+  .hint-btn { background: var(--yellow); color: var(--dark); }
+  .hint-btn.active { background: var(--orange); color: white; }
+  .clear-btn { background: #f1f5f9; color: #64748b; }
+  .submit-btn { background: linear-gradient(135deg, var(--green), #38a169); color: white; font-size: 16px; padding: 12px 28px; }
+
+  .instruction-text {
+    font-size: 16px; font-weight: 700; color: var(--dark);
+    text-align: center; padding: 0 20px 4px;
+    opacity: 0.8;
+  }
+
+  /* ============ REWARD SCREEN ============ */
+  #rewardScreen {
+    justify-content: center;
+    padding: 30px 20px;
+    text-align: center;
+    gap: 16px;
+    background: linear-gradient(160deg, #fff9f0, #ffeef8);
+  }
+
+  .reward-emoji { font-size: 90px; animation: bounceIn 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+  @keyframes bounceIn {
+    0% { transform: scale(0); }
+    70% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
+
+  .reward-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 48px;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .earned-stars { font-size: 56px; letter-spacing: 6px; animation: starPop 0.5s 0.3s both; }
+  @keyframes starPop {
+    from { transform: scale(0) rotate(-20deg); opacity: 0; }
+    to { transform: scale(1) rotate(0); opacity: 1; }
+  }
+
+  .reward-msg { font-size: 20px; font-weight: 700; color: var(--dark); }
+
+  .completed-drawing {
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: var(--card-shadow), 0 0 0 4px white, 0 0 0 8px var(--pink);
+    animation: popIn 0.5s 0.2s both;
+    max-width: 280px;
+  }
+
+  .reward-btns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+
+  .next-btn {
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    color: white; border: none; border-radius: 50px;
+    padding: 14px 36px; font-family: 'Fredoka One', cursive; font-size: 22px;
+    cursor: pointer; box-shadow: 0 5px 0 #3730a3;
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .next-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #3730a3; }
+
+  .home-btn {
+    background: white; color: var(--dark); border: 3px solid var(--dark);
+    border-radius: 50px; padding: 13px 28px;
+    font-family: 'Fredoka One', cursive; font-size: 20px;
+    cursor: pointer; transition: transform 0.1s;
+  }
+  .home-btn:active { transform: scale(0.95); }
+
+  /* Confetti */
+  .confetti-piece {
+    position: fixed;
+    width: 12px; height: 12px;
+    border-radius: 3px;
+    pointer-events: none;
+    z-index: 9999;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* Sparkle overlay on canvas */
+  .sparkle-overlay {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    border-radius: 24px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .sparkle-overlay.show { opacity: 1; }
+
+  /* Completion flash */
+  @keyframes completionFlash {
+    0%,100% { opacity: 0; }
+    30%,70% { opacity: 0.6; }
+  }
+
+  /* Mobile tweaks */
+  @media (max-width: 420px) {
+    .logo-emoji { font-size: 60px; }
+    .level-card { padding: 14px 16px; gap: 12px; }
+    .level-icon { width: 56px; height: 56px; font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Background bubbles -->
+<div class="bg-bubbles" id="bgBubbles"></div>
+
+<!-- ========== HOME SCREEN ========== -->
+<div class="screen active" id="homeScreen">
+  <div class="logo-area">
+    <span class="logo-emoji">🎨</span>
+    <div class="logo-title">DrawMagic!</div>
+    <div class="logo-sub">Complete the picture & watch it come alive!</div>
+  </div>
+
+  <div class="level-cards">
+    <div class="level-card" onclick="startGame('easy')">
+      <div class="level-icon">🍎</div>
+      <div class="level-info">
+        <div class="level-name">Easy</div>
+        <div class="level-desc">Simple shapes & fruits</div>
+        <div class="level-stars">⭐ Perfect for beginners!</div>
+      </div>
+    </div>
+    <div class="level-card" onclick="startGame('medium')">
+      <div class="level-icon">🐱</div>
+      <div class="level-info">
+        <div class="level-name">Medium</div>
+        <div class="level-desc">Animals & objects</div>
+        <div class="level-stars">⭐⭐ A little tricky!</div>
+      </div>
+    </div>
+    <div class="level-card" onclick="startGame('hard')">
+      <div class="level-icon">🏠</div>
+      <div class="level-info">
+        <div class="level-name">Hard</div>
+        <div class="level-desc">Houses, cars & more</div>
+        <div class="level-stars">⭐⭐⭐ For experts!</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="play-btn" onclick="startGame('easy')">🚀 Let's Draw!</button>
+</div>
+
+<!-- ========== GAME SCREEN ========== -->
+<div class="screen" id="gameScreen">
+  <div class="game-header">
+    <button class="back-btn" onclick="goHome()">← Home</button>
+    <div class="game-title-area">
+      <div class="game-title" id="drawingName">Draw the Apple</div>
+      <span class="game-level-badge" id="levelBadge">EASY</span>
+    </div>
+    <div class="stars-display" id="starsDisplay">⭐⭐⭐</div>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar" style="width:0%"></div></div>
+
+  <div class="instruction-text" id="instructionText">✏️ Draw the missing lines to finish the picture!</div>
+
+  <div class="canvas-container" id="canvasContainer">
+    <canvas id="gameCanvas"></canvas>
+    <canvas id="drawCanvas" style="position:absolute;top:0;left:0;border-radius:24px;"></canvas>
+    <div class="sparkle-overlay" id="sparkleOverlay"></div>
+  </div>
+
+  <div class="controls-row">
+    <button class="ctrl-btn hint-btn" id="hintBtn" onclick="toggleHint()">💡 Hint</button>
+    <button class="ctrl-btn clear-btn" onclick="clearDrawing()">🗑️ Clear</button>
+    <button class="ctrl-btn submit-btn" onclick="checkDrawing()">✅ Done!</button>
+  </div>
+</div>
+
+<!-- ========== REWARD SCREEN ========== -->
+<div class="screen" id="rewardScreen">
+  <div class="reward-emoji" id="rewardEmoji">🎉</div>
+  <div class="reward-title" id="rewardTitle">Amazing!</div>
+  <div class="earned-stars" id="earnedStars">⭐⭐⭐</div>
+  <canvas id="rewardCanvas" class="completed-drawing" width="280" height="280"></canvas>
+  <div class="reward-msg" id="rewardMsg">You completed the Apple!</div>
+  <div class="reward-btns">
+    <button class="next-btn" onclick="nextDrawing()">Next Drawing →</button>
+    <button class="home-btn" onclick="goHome()">🏠 Home</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  DRAWING DATA — shapes defined as path commands
+// ============================================================
+const DRAWINGS = {
+  easy: [
+    {
+      name: "Apple", emoji: "🍎", color: "#ff4757",
+      fillColors: ["#ff4757","#ff6b81"],
+      bg: "#fff5f5",
+      complete: [
+        // Main apple body (circle-ish)
+        {type:"bezier", pts:[60,120, 50,60, 100,30, 150,50], color:"#2d3436"},
+        {type:"bezier", pts:[150,50, 200,30, 250,60, 240,120], color:"#2d3436"},
+        {type:"bezier", pts:[240,120, 260,180, 220,240, 150,260], color:"#2d3436"},
+        {type:"bezier", pts:[150,260, 80,240, 40,180, 60,120], color:"#2d3436"},
+        // Stem
+        {type:"line", pts:[150,50, 158,20], color:"#6d4c41"},
+        // Leaf
+        {type:"bezier", pts:[158,30, 175,15, 195,25, 178,38], color:"#27ae60"},
+      ],
+      // Which segments are "missing" (player draws these)
+      missing: [2,3],
+      fillCenter: [150,155],
+      hint: "Draw the bottom curves of the apple!"
+    },
+    {
+      name: "Sun", emoji: "☀️", color: "#ffd93d",
+      fillColors: ["#ffd93d","#ffbe2e"],
+      bg: "#fffbf0",
+      complete: [
+        // Circle center
+        {type:"circle", cx:150, cy:150, r:55, color:"#2d3436"},
+        // Rays
+        {type:"line", pts:[150,90, 150,60], color:"#2d3436"},
+        {type:"line", pts:[150,210, 150,240], color:"#2d3436"},
+        {type:"line", pts:[90,150, 60,150], color:"#2d3436"},
+        {type:"line", pts:[210,150, 240,150], color:"#2d3436"},
+        {type:"line", pts:[110,110, 88,88], color:"#2d3436"},
+        {type:"line", pts:[190,110, 212,88], color:"#2d3436"},
+        {type:"line", pts:[110,190, 88,212], color:"#2d3436"},
+        {type:"line", pts:[190,190, 212,212], color:"#2d3436"},
+      ],
+      missing: [1,2,7,8],
+      fillCenter: [150,150],
+      hint: "Add some rays to the sun!"
+    },
+    {
+      name: "Heart", emoji: "❤️", color: "#ff6b6b",
+      fillColors: ["#ff6b6b","#ff8e8e"],
+      bg: "#fff5f5",
+      complete: [
+        {type:"bezier", pts:[150,220, 60,160, 40,80, 100,60], color:"#2d3436"},
+        {type:"bezier", pts:[100,60, 130,50, 150,70, 150,70], color:"#2d3436"},
+        {type:"bezier", pts:[150,70, 150,70, 170,50, 200,60], color:"#2d3436"},
+        {type:"bezier", pts:[200,60, 260,80, 240,160, 150,220], color:"#2d3436"},
+      ],
+      missing: [0,3],
+      fillCenter: [150,145],
+      hint: "Draw the two sides of the heart!"
+    },
+  ],
+  medium: [
+    {
+      name: "Cat Face", emoji: "🐱", color: "#f39c12",
+      fillColors: ["#f5cba7","#f0a500"],
+      bg: "#fffbf0",
+      complete: [
+        // Head circle
+        {type:"circle", cx:150, cy:155, r:90, color:"#2d3436"},
+        // Left ear
+        {type:"polygon", pts:[75,85, 60,45, 110,75], color:"#2d3436"},
+        // Right ear
+        {type:"polygon", pts:[225,85, 240,45, 190,75], color:"#2d3436"},
+        // Left eye
+        {type:"circle", cx:115, cy:140, r:18, color:"#2d3436"},
+        // Right eye
+        {type:"circle", cx:185, cy:140, r:18, color:"#2d3436"},
+        // Nose
+        {type:"triangle", pts:[150,165, 140,178, 160,178], color:"#e91e63"},
+        // Mouth
+        {type:"bezier", pts:[140,178, 130,195, 120,195], color:"#2d3436"},
+        {type:"bezier", pts:[160,178, 170,195, 180,195], color:"#2d3436"},
+        // Whiskers left
+        {type:"line", pts:[60,170, 130,175], color:"#2d3436"},
+        {type:"line", pts:[60,185, 130,182], color:"#2d3436"},
+        // Whiskers right
+        {type:"line", pts:[240,170, 170,175], color:"#2d3436"},
+        {type:"line", pts:[240,185, 170,182], color:"#2d3436"},
+      ],
+      missing: [1,2,8,9,10,11],
+      fillCenter: [150,155],
+      hint: "Draw the ears and whiskers!"
+    },
+    {
+      name: "Star", emoji: "⭐", color: "#ffd93d",
+      fillColors: ["#ffd93d","#f9ca24"],
+      bg: "#fffbf0",
+      complete: [
+        {type:"polygon", pts:[150,50, 170,110, 230,110, 182,148, 200,210, 150,175, 100,210, 118,148, 70,110, 130,110], color:"#2d3436"},
+      ],
+      missing: [0],
+      fillCenter: [150,135],
+      hint: "Trace the star shape!"
+    },
+    {
+      name: "Fish", emoji: "🐟", color: "#4d96ff",
+      fillColors: ["#4d96ff","#74b9ff"],
+      bg: "#f0f8ff",
+      complete: [
+        // Body
+        {type:"bezier", pts:[80,150, 80,100, 200,80, 240,150], color:"#2d3436"},
+        {type:"bezier", pts:[240,150, 200,220, 80,200, 80,150], color:"#2d3436"},
+        // Tail
+        {type:"bezier", pts:[240,150, 270,115, 290,100, 280,150], color:"#2d3436"},
+        {type:"bezier", pts:[280,150, 290,200, 270,185, 240,150], color:"#2d3436"},
+        // Eye
+        {type:"circle", cx:120, cy:138, r:12, color:"#2d3436"},
+        // Fin
+        {type:"bezier", pts:[130,100, 155,70, 185,85, 170,110], color:"#2d3436"},
+      ],
+      missing: [2,3,5],
+      fillCenter: [165,150],
+      hint: "Draw the tail and top fin!"
+    },
+  ],
+  hard: [
+    {
+      name: "House", emoji: "🏠", color: "#e17055",
+      fillColors: ["#e17055","#fab1a0"],
+      bg: "#fff9f0",
+      complete: [
+        // Walls
+        {type:"rect", x:60, y:160, w:180, h:130, color:"#2d3436"},
+        // Roof
+        {type:"polygon", pts:[50,165, 150,60, 250,165], color:"#c0392b"},
+        // Door
+        {type:"rect", x:120, y:230, w:50, h:60, color:"#6d4c41"},
+        // Window left
+        {type:"rect", x:75, y:185, w:45, h:40, color:"#3498db"},
+        // Window right
+        {type:"rect", x:180, y:185, w:45, h:40, color:"#3498db"},
+        // Chimney
+        {type:"rect", x:185, y:70, w:28, h:55, color:"#7f8c8d"},
+        // Door knob
+        {type:"circle", cx:162, cy:263, r:5, color:"#f39c12"},
+      ],
+      missing: [1,5],
+      fillCenter: [150,210],
+      hint: "Draw the roof and chimney!"
+    },
+    {
+      name: "Car", emoji: "🚗", color: "#e74c3c",
+      fillColors: ["#e74c3c","#ff7675"],
+      bg: "#fff5f5",
+      complete: [
+        // Body bottom
+        {type:"rect", x:30, y:175, w:240, h:70, color:"#2d3436"},
+        // Car roof/cabin
+        {type:"bezier", pts:[80,175, 90,110, 200,110, 220,175], color:"#2d3436"},
+        // Front windshield
+        {type:"bezier", pts:[200,110, 215,120, 220,160, 220,175], color:"#3498db"},
+        // Rear windshield
+        {type:"bezier", pts:[80,175, 80,160, 87,120, 90,110], color:"#3498db"},
+        // Wheel left
+        {type:"circle", cx:90, cy:248, r:32, color:"#2d3436"},
+        // Wheel right
+        {type:"circle", cx:210, cy:248, r:32, color:"#2d3436"},
+        // Headlight
+        {type:"circle", cx:258, cy:195, r:12, color:"#ffd93d"},
+        // Door line
+        {type:"line", pts:[150,175, 150,240], color:"#2d3436"},
+        // Window top
+        {type:"bezier", pts:[100,170, 105,125, 190,125, 200,170], color:"#3498db"},
+      ],
+      missing: [1,3,8],
+      fillCenter: [150,200],
+      hint: "Draw the car roof and windows!"
+    },
+    {
+      name: "Rocket", emoji: "🚀", color: "#a855f7",
+      fillColors: ["#a855f7","#c084fc"],
+      bg: "#f5f0ff",
+      complete: [
+        // Body
+        {type:"rect", x:115, y:100, w:70, h:140, color:"#2d3436"},
+        // Nose cone
+        {type:"bezier", pts:[115,100, 115,55, 185,55, 185,100], color:"#2d3436"},
+        // Left fin
+        {type:"polygon", pts:[115,200, 75,250, 115,240], color:"#e74c3c"},
+        // Right fin
+        {type:"polygon", pts:[185,200, 225,250, 185,240], color:"#e74c3c"},
+        // Window
+        {type:"circle", cx:150, cy:150, r:22, color:"#3498db"},
+        // Flame
+        {type:"bezier", pts:[125,240, 110,280, 150,265, 190,280, 175,240], color:"#ff9f43"},
+      ],
+      missing: [1,5],
+      fillCenter: [150,160],
+      hint: "Draw the nose cone and rocket flame!"
+    },
+  ]
+};
+
+// ============================================================
+//  STATE
+// ============================================================
+let currentLevel = 'easy';
+let currentDrawingIdx = 0;
+let drawingList = [];
+let hintsOn = false;
+let totalStars = 0;
+let drawingPoints = [];
+let isDrawing = false;
+let completionProgress = 0;
+
+const CANVAS_SIZE = 300;
+
+// ============================================================
+//  INIT
+// ============================================================
+window.addEventListener('load', () => {
+  generateBubbles();
+  setupCanvas();
+});
+
+function generateBubbles() {
+  const container = document.getElementById('bgBubbles');
+  const colors = ['#ff6eb4','#ffd93d','#6bcb77','#4d96ff','#a855f7','#ff9f43'];
+  for (let i = 0; i < 18; i++) {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const size = 30 + Math.random() * 80;
+    b.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      background:${colors[i % colors.length]};
+      animation-duration:${8+Math.random()*12}s;
+      animation-delay:${-Math.random()*12}s;
+    `;
+    container.appendChild(b);
+  }
+}
+
+function setupCanvas() {
+  const container = document.getElementById('canvasContainer');
+  const size = Math.min(window.innerWidth - 40, 320);
+  ['gameCanvas','drawCanvas'].forEach(id => {
+    const c = document.getElementById(id);
+    c.width = size; c.height = size;
+    c.style.width = size + 'px'; c.style.height = size + 'px';
+  });
+  container.style.width = size + 'px';
+  container.style.height = size + 'px';
+
+  const dc = document.getElementById('drawCanvas');
+  dc.addEventListener('mousedown', startDraw);
+  dc.addEventListener('mousemove', draw);
+  dc.addEventListener('mouseup', endDraw);
+  dc.addEventListener('mouseleave', endDraw);
+  dc.addEventListener('touchstart', e => { e.preventDefault(); startDraw(e.touches[0]); }, {passive:false});
+  dc.addEventListener('touchmove', e => { e.preventDefault(); draw(e.touches[0]); }, {passive:false});
+  dc.addEventListener('touchend', e => { e.preventDefault(); endDraw(); }, {passive:false});
+}
+
+// ============================================================
+//  NAVIGATION
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goHome() {
+  showScreen('homeScreen');
+  stopMusic();
+}
+
+function startGame(level) {
+  currentLevel = level;
+  drawingList = [...DRAWINGS[level]];
+  // Shuffle
+  for (let i = drawingList.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i+1));
+    [drawingList[i], drawingList[j]] = [drawingList[j], drawingList[i]];
+  }
+  currentDrawingIdx = 0;
+  totalStars = 0;
+  loadDrawing(0);
+  showScreen('gameScreen');
+  startMusic();
+  document.getElementById('levelBadge').textContent = level.toUpperCase();
+}
+
+function loadDrawing(idx) {
+  hintsOn = false;
+  document.getElementById('hintBtn').classList.remove('active');
+  drawingPoints = [];
+  completionProgress = 0;
+  const d = drawingList[idx % drawingList.length];
+  document.getElementById('drawingName').textContent = `Draw the ${d.name}`;
+  document.getElementById('instructionText').textContent = `✏️ ${d.hint}`;
+  updateProgress();
+  renderBackground(d);
+  clearDrawCanvas();
+  playSound('load');
+}
+
+function updateProgress() {
+  const pct = (currentDrawingIdx / drawingList.length) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+// ============================================================
+//  RENDERING
+// ============================================================
+function getScale() {
+  const c = document.getElementById('gameCanvas');
+  return c.width / CANVAS_SIZE;
+}
+
+function renderBackground(drawing) {
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const s = getScale();
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  // Background
+  ctx.fillStyle = drawing.bg || '#ffffff';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  const segments = drawing.complete;
+  segments.forEach((seg, idx) => {
+    if (drawing.missing.includes(idx)) {
+      // Draw hint (dotted)
+      if (hintsOn) {
+        ctx.save();
+        ctx.setLineDash([6*s, 8*s]);
+        ctx.globalAlpha = 0.35;
+        drawSegment(ctx, seg, s, '#888888', 3*s);
+        ctx.restore();
+      }
+      return;
+    }
+    drawSegment(ctx, seg, s, seg.color, 4*s);
+  });
+}
+
+function drawSegment(ctx, seg, s, color, lw) {
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = lw;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  if (seg.type === 'line') {
+    ctx.beginPath();
+    ctx.moveTo(seg.pts[0]*s, seg.pts[1]*s);
+    ctx.lineTo(seg.pts[2]*s, seg.pts[3]*s);
+    ctx.stroke();
+  } else if (seg.type === 'bezier') {
+    const p = seg.pts;
+    ctx.beginPath();
+    ctx.moveTo(p[0]*s, p[1]*s);
+    ctx.bezierCurveTo(p[2]*s,p[3]*s, p[4]*s,p[5]*s, p[6]*s,p[7]*s);
+    ctx.stroke();
+  } else if (seg.type === 'circle') {
+    ctx.beginPath();
+    ctx.arc(seg.cx*s, seg.cy*s, seg.r*s, 0, Math.PI*2);
+    ctx.stroke();
+  } else if (seg.type === 'rect') {
+    ctx.strokeRect(seg.x*s, seg.y*s, seg.w*s, seg.h*s);
+  } else if (seg.type === 'polygon') {
+    ctx.beginPath();
+    ctx.moveTo(seg.pts[0]*s, seg.pts[1]*s);
+    for (let i=2; i<seg.pts.length; i+=2) ctx.lineTo(seg.pts[i]*s, seg.pts[i+1]*s);
+    ctx.closePath();
+    ctx.stroke();
+  } else if (seg.type === 'triangle') {
+    ctx.beginPath();
+    ctx.moveTo(seg.pts[0]*s, seg.pts[1]*s);
+    ctx.lineTo(seg.pts[2]*s, seg.pts[3]*s);
+    ctx.lineTo(seg.pts[4]*s, seg.pts[5]*s);
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
+function clearDrawCanvas() {
+  const c = document.getElementById('drawCanvas');
+  c.getContext('2d').clearRect(0,0,c.width,c.height);
+}
+
+// ============================================================
+//  DRAWING INPUT
+// ============================================================
+function getPos(e) {
+  const canvas = document.getElementById('drawCanvas');
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - rect.left),
+    y: (e.clientY - rect.top)
+  };
+}
+
+function startDraw(e) {
+  isDrawing = true;
+  const pos = getPos(e);
+  drawingPoints = [[pos.x, pos.y]];
+  playSound('draw');
+}
+
+function draw(e) {
+  if (!isDrawing) return;
+  const pos = getPos(e);
+  drawingPoints.push([pos.x, pos.y]);
+
+  const c = document.getElementById('drawCanvas');
+  const ctx = c.getContext('2d');
+  ctx.strokeStyle = '#3d2c8d';
+  ctx.lineWidth = getScale() * 5;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  if (drawingPoints.length >= 2) {
+    const pts = drawingPoints;
+    const l = pts.length;
+    ctx.beginPath();
+    ctx.moveTo(pts[l-2][0], pts[l-2][1]);
+    ctx.lineTo(pts[l-1][0], pts[l-1][1]);
+    ctx.stroke();
+  }
+}
+
+function endDraw() {
+  if (!isDrawing) return;
+  isDrawing = false;
+  // Auto-check after a short delay
+  setTimeout(autoCheck, 500);
+}
+
+// ============================================================
+//  AUTO-CHECK / COMPLETION LOGIC
+// ============================================================
+function autoCheck() {
+  if (drawingPoints.length < 8) return;
+  // Measure stroke coverage
+  const coverage = measureCoverage();
+  if (coverage > 0.45) {
+    // Enough drawn — count as complete!
+    completeDrawing();
+  }
+}
+
+function measureCoverage() {
+  // Simple: count how many pixels the player drew across the canvas area
+  const c = document.getElementById('drawCanvas');
+  const ctx = c.getContext('2d');
+  const imgData = ctx.getImageData(0,0,c.width,c.height);
+  let drawn = 0;
+  for (let i = 3; i < imgData.data.length; i += 4) {
+    if (imgData.data[i] > 10) drawn++;
+  }
+  const total = c.width * c.height;
+  return drawn / total;
+}
+
+function checkDrawing() {
+  const coverage = measureCoverage();
+  if (coverage < 0.01) {
+    shakeCanvas();
+    document.getElementById('instructionText').textContent = "✏️ Draw something first! You can do it! 😊";
+    return;
+  }
+  completeDrawing();
+}
+
+function shakeCanvas() {
+  const c = document.getElementById('canvasContainer');
+  c.style.animation = 'none';
+  c.style.transform = 'translateX(-8px)';
+  setTimeout(() => { c.style.transform = 'translateX(8px)'; }, 80);
+  setTimeout(() => { c.style.transform = 'translateX(-5px)'; }, 160);
+  setTimeout(() => { c.style.transform = 'translateX(0)'; }, 240);
+}
+
+// ============================================================
+//  COMPLETION
+// ============================================================
+function completeDrawing() {
+  const drawing = drawingList[currentDrawingIdx % drawingList.length];
+  playSound('complete');
+
+  // Render the completed merged drawing
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const s = getScale();
+
+  // Flash effect
+  let flash = 0;
+  const flashInterval = setInterval(() => {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = drawing.bg || '#ffffff';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    // Draw fill
+    ctx.save();
+    ctx.globalAlpha = 0.85;
+    drawFill(ctx, drawing, s, flash);
+    ctx.restore();
+
+    // Draw all outlines
+    drawing.complete.forEach((seg,idx) => {
+      drawSegment(ctx, seg, s, seg.color || '#2d3436', 4*s);
+    });
+
+    flash++;
+    if (flash > 8) {
+      clearInterval(flashInterval);
+      showSparkles();
+      setTimeout(() => showReward(drawing), 700);
+    }
+  }, 80);
+}
+
+function drawFill(ctx, drawing, s, frame) {
+  // Rainbow fill effect
+  const hue = (frame * 45) % 360;
+  const colors = drawing.fillColors || ['#ffd93d','#ff6b6b'];
+
+  ctx.save();
+  const cx = drawing.fillCenter[0]*s;
+  const cy = drawing.fillCenter[1]*s;
+  const rad = 160 * s;
+
+  const grad = ctx.createRadialGradient(cx,cy,10, cx,cy,rad);
+  grad.addColorStop(0, colors[0]);
+  grad.addColorStop(0.6, colors[1] || colors[0]);
+  grad.addColorStop(1, `hsl(${hue},80%,75%)`);
+
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(cx, cy, rad, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function showSparkles() {
+  const overlay = document.getElementById('sparkleOverlay');
+  const canvas = document.getElementById('gameCanvas');
+  const size = canvas.width;
+
+  // Generate sparkle SVG
+  let stars = '';
+  for (let i=0; i<20; i++) {
+    const x = 10 + Math.random()*80, y = 10 + Math.random()*80;
+    const s2 = 8 + Math.random()*16;
+    const hue = Math.random()*360;
+    stars += `<text x="${x}%" y="${y}%" font-size="${s2}" fill="hsl(${hue},100%,60%)" style="animation:sparkleAnim ${0.5+Math.random()*0.8}s ${Math.random()*0.3}s infinite alternate">✨</text>`;
+  }
+
+  overlay.innerHTML = `<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+    <style>@keyframes sparkleAnim{from{opacity:0;transform:scale(0.5)}to{opacity:1;transform:scale(1.2)}}</style>
+    ${stars}
+  </svg>`;
+  overlay.classList.add('show');
+  setTimeout(() => overlay.classList.remove('show'), 1500);
+}
+
+// ============================================================
+//  REWARD SCREEN
+// ============================================================
+function showReward(drawing) {
+  // Copy canvas to reward canvas
+  const src = document.getElementById('gameCanvas');
+  const dst = document.getElementById('rewardCanvas');
+  const dCtx = dst.getContext('2d');
+  dCtx.clearRect(0,0,280,280);
+  dCtx.drawImage(src, 0,0, 280,280);
+
+  // Stars based on performance (simplified)
+  const stars = currentLevel === 'easy' ? 3 : currentLevel === 'medium' ? (drawingPoints.length > 20 ? 3 : 2) : 2;
+  totalStars += stars;
+  document.getElementById('earnedStars').textContent = '⭐'.repeat(stars);
+  document.getElementById('starsDisplay').textContent = '⭐'.repeat(Math.min(stars,3));
+
+  const msgs = [
+    `You finished the ${drawing.name}! 🎉`,
+    `Wow, what an amazing ${drawing.name}!`,
+    `The ${drawing.name} looks GREAT! 🌟`,
+    `Super drawing! You're a star! ⭐`,
+  ];
+  document.getElementById('rewardMsg').textContent = msgs[Math.floor(Math.random()*msgs.length)];
+
+  const titles = stars === 3 ? ['Amazing!','Brilliant!','Superstar!','Fantastic!'] : ['Well Done!','Great Job!','Keep Going!'];
+  document.getElementById('rewardTitle').textContent = titles[Math.floor(Math.random()*titles.length)];
+
+  const emojis = ['🎉','🌟','🏆','🎊','🥳'];
+  document.getElementById('rewardEmoji').textContent = emojis[Math.floor(Math.random()*emojis.length)];
+
+  showScreen('rewardScreen');
+  launchConfetti();
+  playSound('reward');
+}
+
+function nextDrawing() {
+  currentDrawingIdx++;
+  if (currentDrawingIdx >= drawingList.length) {
+    // Loop with new shuffle
+    currentDrawingIdx = 0;
+    for (let i=drawingList.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [drawingList[i],drawingList[j]]=[drawingList[j],drawingList[i]];
+    }
+  }
+  loadDrawing(currentDrawingIdx);
+  showScreen('gameScreen');
+}
+
+// ============================================================
+//  HINT
+// ============================================================
+function toggleHint() {
+  hintsOn = !hintsOn;
+  const btn = document.getElementById('hintBtn');
+  btn.classList.toggle('active', hintsOn);
+  btn.textContent = hintsOn ? '💡 Hide Hint' : '💡 Hint';
+  renderBackground(drawingList[currentDrawingIdx % drawingList.length]);
+  playSound('hint');
+}
+
+function clearDrawing() {
+  clearDrawCanvas();
+  drawingPoints = [];
+  playSound('clear');
+}
+
+// ============================================================
+//  CONFETTI
+// ============================================================
+function launchConfetti() {
+  const colors = ['#ff6eb4','#ffd93d','#6bcb77','#4d96ff','#a855f7','#ff9f43','#ff6b6b'];
+  for (let i=0; i<60; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = `
+      left:${10+Math.random()*80}%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      width:${8+Math.random()*10}px;
+      height:${8+Math.random()*10}px;
+      border-radius:${Math.random()>0.5?'50%':'3px'};
+      animation-duration:${1.5+Math.random()*1.5}s;
+      animation-delay:${Math.random()*0.6}s;
+    `;
+    document.body.appendChild(el);
+    el.addEventListener('animationend', () => el.remove());
+  }
+}
+
+// ============================================================
+//  SOUND (Web Audio API — no external files needed)
+// ============================================================
+let audioCtx = null;
+let musicInterval = null;
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playTone(freq, type, duration, vol=0.3, delay=0) {
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+    osc.frequency.exponentialRampToValueAtTime(freq*1.02, ctx.currentTime + delay + duration);
+    gain.gain.setValueAtTime(0, ctx.currentTime + delay);
+    gain.gain.linearRampToValueAtTime(vol, ctx.currentTime + delay + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+    osc.start(ctx.currentTime + delay);
+    osc.stop(ctx.currentTime + delay + duration);
+  } catch(e){}
+}
+
+function playSound(type) {
+  try {
+    if (type === 'draw') {
+      const notes = [261,294,329,349,392,440,494,523];
+      const n = notes[drawingPoints.length % notes.length];
+      playTone(n, 'sine', 0.15, 0.12);
+    } else if (type === 'complete') {
+      [523,659,784,1047].forEach((f,i) => playTone(f,'sine',0.3,0.3,i*0.12));
+    } else if (type === 'reward') {
+      [523,659,784,1047,1318].forEach((f,i) => playTone(f,'sine',0.4,0.25,i*0.1));
+    } else if (type === 'hint') {
+      playTone(660,'sine',0.2,0.2);
+    } else if (type === 'clear') {
+      playTone(300,'sawtooth',0.15,0.1);
+    } else if (type === 'load') {
+      playTone(440,'sine',0.15,0.15); playTone(550,'sine',0.15,0.1,0.1);
+    }
+  } catch(e){}
+}
+
+function startMusic() {
+  if (musicInterval) return;
+  const melody = [523,587,659,784,659,587,523,494,523];
+  let mi = 0;
+  musicInterval = setInterval(() => {
+    playTone(melody[mi % melody.length], 'sine', 0.3, 0.06);
+    mi++;
+  }, 700);
+}
+
+function stopMusic() {
+  if (musicInterval) { clearInterval(musicInterval); musicInterval = null; }
+}
+
+// Resume audio context on first interaction
+document.addEventListener('touchstart', () => { try { getAudioCtx().resume(); } catch(e){} }, {once:true});
+document.addEventListener('click', () => { try { getAudioCtx().resume(); } catch(e){} }, {once:true});
+</script>
+</body>
+</html>
